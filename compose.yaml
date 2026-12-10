@@ -1,10 +1,10 @@
-name: arquitectura-semana5-javascript
+name: alquiler-carros
 services:
   db:
     image: postgres:16-alpine
-    container_name: arquitectura-semana5-js-db
+    container_name: alquiler-carros-db
     environment:
-      POSTGRES_DB: ${DB_NAME:-arquitectura}
+      POSTGRES_DB: ${DB_NAME:-alquiler_carros}
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
@@ -20,4 +20,3 @@ services:
 
 volumes:
   postgres_data:
-

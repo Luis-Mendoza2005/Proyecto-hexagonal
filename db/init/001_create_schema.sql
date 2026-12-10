@@ -1,47 +1,41 @@
--- Crear tabla para los vehiculos del emprendimiento
--- Al ser un emprendimiento pequeño, se asume una capacidad maxima de 5 vehiculos.
-create table if not exists vehicles (
-  id uuid primary key,
-  plate varchar(10) not null unique,
-  brand varchar(80) not null,
-  model varchar(80) not null, 
-  year smallint not null check (year between 1980 and 2100),
-  status varchar(20) not null default 'available'
-    check (status in ('available','rented','maintenance')), --Se comprueba que el estado este dentro de los 3 posibles.
-  created_at timestamptz not null default now() 
+-- Vehículos del emprendimiento (supuesto inicial: máximo ~5 autos).
+CREATE TABLE IF NOT EXISTS vehicles (
+  id UUID PRIMARY KEY,
+  plate VARCHAR(10) NOT NULL UNIQUE,
+  brand VARCHAR(80) NOT NULL,
+  model VARCHAR(80) NOT NULL,
+  year SMALLINT NOT NULL CHECK (year BETWEEN 1990 AND 2100),
+  status VARCHAR(20) NOT NULL DEFAULT 'available'
+    CHECK (status IN ('available', 'rented', 'maintenance')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-/*Creación de tabla alquileres, con información de los clientes y de su alquiler. Debido al alcance del proyecto
-y los casos de uso determinados, no se incluye una tabla a parte con la información del cliente, esto es una decision tomada en base
-a las necesidades del emprendimiento y las restricciones del hardware.*/
-create table if not exists rentals (
-  id UUID primary key,
-  vehicle_id uuid not null references vehicles (id), --Referencia a la tabla vehiculos.
-  --Información del cliente se almacena directamente en la tabla rentals
-  customer_name varchar(160) not null,
-  customer_id_number varchar(20) not null,
-  customer_phone varchar(20) not null,
-  /*Los documentos del cliente se guardan como referencias al almacenamiento interno del servidor, para acotarse a la restricción
-  de hardware establecida R-02, todos los documentos tienen que estar registrados para realizar un alquiler R-03*/  
-  identity_document_ref varchar(255) not null,
-  driver_license_ref varchar(255) not null,
-  signed_contract_ref varchar(255) not null,
-  starts_at timestamptz not null,
-  ends_at timestamptz not null,
-  status varchar(20) not null default 'active'
-    check (status in ('active', 'suspended')), --No se guarda un estado finalizado, en su lugar, se deriva de la fecha de termino (ends_at)
-  --CU-03 (Suspender un alquiler)
-  suspension_reason varchar(500),
-  suspended_at timestamptz,
-  created_at timestamptz not null default now(),
-  constraint rentals_valid_time check (ends_at > starts_at), --Un alquiler solo tiene un tiempo valido si su fecha de fin es despues de su fecha de inicio
-  constraint rentals_suspension_data check (
-    (status = 'suspended' and suspension_reason is not null and suspended_at is not null) --Un alquiler solo puede estar suspendido si tiene una razon y una fecha de suspension
-    or (status = 'active' and suspension_reason is null and suspended_at is null) --Un alquiler solo puede estar activo si no tiene datos de suspensión
+-- Alquileres. Los documentos se guardan como referencia al archivo escaneado (R-03).
+-- El estado "finished" no se almacena: se deriva cuando un alquiler activo supera ends_at.
+CREATE TABLE IF NOT EXISTS rentals (
+  id UUID PRIMARY KEY,
+  vehicle_id UUID NOT NULL REFERENCES vehicles (id),
+  customer_name VARCHAR(160) NOT NULL,
+  customer_id_number VARCHAR(20) NOT NULL,
+  customer_phone VARCHAR(20) NOT NULL,
+  identity_document_ref VARCHAR(255) NOT NULL,
+  driver_license_ref VARCHAR(255) NOT NULL,
+  signed_contract_ref VARCHAR(255) NOT NULL,
+  starts_at TIMESTAMPTZ NOT NULL,
+  ends_at TIMESTAMPTZ NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'active'
+    CHECK (status IN ('active', 'suspended')),
+  suspension_reason VARCHAR(500),
+  suspended_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT rentals_valid_time CHECK (ends_at > starts_at),
+  CONSTRAINT rentals_suspension_data CHECK (
+    (status = 'suspended' AND suspension_reason IS NOT NULL AND suspended_at IS NOT NULL)
+    OR (status = 'active' AND suspension_reason IS NULL AND suspended_at IS NULL)
   )
 );
 
---Indices para las consultas historicas (QA-01)
+-- Índices para las consultas históricas (QA-01).
 CREATE INDEX IF NOT EXISTS rentals_starts_at_idx ON rentals (starts_at);
 CREATE INDEX IF NOT EXISTS rentals_status_idx ON rentals (status);
 CREATE INDEX IF NOT EXISTS rentals_vehicle_id_idx ON rentals (vehicle_id);
