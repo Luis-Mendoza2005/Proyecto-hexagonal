@@ -6,8 +6,8 @@ INSERT INTO rentals (id, vehicle_id, customer_name, customer_id_number, customer
                      starts_at, ends_at, status, suspension_reason, suspended_at)
 VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-4111-8111-111111111111',
-   'Luis Mendoza', '0912345678', '+593991234567',
-   'docs/luis-cedula.pdf', 'docs/luis-licencia.pdf', 'docs/contrato-0001.pdf',
+   'Ana Pérez', '0912345678', '+593991234567',
+   'docs/ana-cedula.pdf', 'docs/ana-licencia.pdf', 'docs/contrato-0001.pdf',
    NOW() - INTERVAL '1 day', NOW() + INTERVAL '2 days', 'active', NULL, NULL),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '22222222-2222-4222-8222-222222222222',
    'Carlos Mendoza', '1304567890', '+593981112233',
