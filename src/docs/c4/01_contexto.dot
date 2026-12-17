@@ -1,0 +1,12 @@
+digraph Contexto {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.55, ranksep=0.75, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.22,0.14", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C4 · Contexto del sistema\nSistema de alquiler de vehículos";
+
+  arrendador [label="Arrendador (Persona que opera el alquiler)", fillcolor="#173f67", fontcolor="white"];
+  sistema [label="Sistema de alquiler de vehículos\nGestiona vehículos y alquileres,\nconsulta disponibilidad y suspende reservas", fillcolor="#147c83", fontcolor="white"];
+
+  arrendador -> sistema [label="Registra y consulta vehículos y alquileres\nHTTP / JSON"];
+}

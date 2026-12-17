@@ -1,0 +1,18 @@
+digraph Contenedores {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.55, ranksep=0.75, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.22,0.14", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C2 · Contenedores\nSistema de alquiler de vehículos";
+
+  persona [label="Arrendador", fillcolor="#173f67", fontcolor="white"];
+
+  subgraph cluster_sistema {
+    label="Sistema de alquiler de vehículos"; color="#6491ae"; style=rounded;
+    api [label="API\nContenedor · Node.js, Express 5 y arquitectura hexagonal\nPuertos y adaptadores\nManeja casos de uso", fillcolor="#147c83", fontcolor="white"];
+    postgres [label="Base de datos\nContenedor · PostgreSQL 16\nAlmacena Vehículos y alquileres", shape=cylinder, fillcolor="#ffebce", color="#b46a18"];
+  }
+
+  persona -> api [label="Envia y recibe solicitudes\nHTTP / JSON"];
+  api -> postgres [label="Lee y escribe datos\nSQL con pg"];
+}

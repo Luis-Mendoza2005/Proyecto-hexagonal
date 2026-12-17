@@ -1,0 +1,35 @@
+digraph Componentes {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.55, ranksep=0.75, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.22,0.14", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C3 · Componentes de la API Node.js\nArquitectura hexagonal";
+
+  cliente [label="Cliente HTTP\nPostman, navegador o aplicación", fillcolor="#173f67", fontcolor="white"];
+
+  subgraph cluster_api {
+    label="Contenedor: API Node.js"; color="#6491ae"; style=rounded;
+
+    http [label="Adaptadores de entrada\nRentalHttpController\nVehicleHttpController\nExpress routes"];
+    rentalUseCases [label="Casos de uso de alquileres\nRegistrar · listar · consultar · suspender", fillcolor="#147c83", fontcolor="white"];
+    vehicleUseCases [label="Casos de uso de vehículos\nRegistrar · listar"];
+    domain [label="Dominio\nRental · Vehicle\nEstados y estado efectivo"];
+    rentalPort [label="Puerto de salida\nRentalRepositoryPort"];
+    vehiclePort [label="Puerto de salida\nVehicleRepositoryPort"];
+    postgres [label="Adaptadores PostgreSQL\nPostgresRentalRepository\nPostgresVehicleRepository", shape=cylinder, fillcolor="#ffebce", color="#b46a18"];
+    clock [label="Adaptador de tiempo\nSystemClock"];
+
+    http -> rentalUseCases [label="Puertos de entrada"];
+    http -> vehicleUseCases [label="Puertos de entrada"];
+    rentalUseCases -> domain [label="Aplica reglas y estados"];
+    vehicleUseCases -> domain [label="Valida y crea vehículos"];
+    rentalUseCases -> rentalPort [label="Obtiene y modifica datos"];
+    rentalUseCases -> vehiclePort [label="Comprueba disponibilidad"];
+    vehicleUseCases -> vehiclePort [label="Obtiene y crea vehículos"];
+    rentalPort -> postgres [style=dashed, label="Implementado por"];
+    vehiclePort -> postgres [style=dashed, label="Implementado por"];
+    rentalUseCases -> clock [label="Consulta fecha actual"];
+  }
+
+  cliente -> http [label="HTTP / JSON\n/api/vehicles y /api/rentals"];
+}

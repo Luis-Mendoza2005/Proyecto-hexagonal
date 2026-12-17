@@ -1,0 +1,55 @@
+digraph Codigo {
+  graph [bgcolor="#f6f8fc", fontname="Arial", fontsize=18, fontcolor="#17324d", labelloc=t, pad="0.35", nodesep=0.55, ranksep=0.75, splines=polyline];
+  node [shape=box, style="rounded,filled", fillcolor="#e1effa", color="#35678c", fontname="Arial", fontsize=12, fontcolor="#142d45", margin="0.22,0.14", penwidth=1.4];
+  edge [fontname="Arial", fontsize=10, color="#49647a", fontcolor="#29475f", arrowsize=0.8];
+  rankdir=LR;
+  label="C4 · Código del módulo de alquileres\nDependencias principales";
+
+  subgraph cluster_bootstrap {
+    label="src/bootstrap"; color="#6491ae"; style=rounded;
+    app [label="createApp\nbootstrap/app.js", fillcolor="#147c83", fontcolor="white"];
+  }
+
+  subgraph cluster_http {
+    label="src/adapters/in/http"; color="#6491ae"; style=rounded;
+    controller [label="RentalHttpController\nVehicleHttpController"];
+    routes [label="createRoutes\nroutes.js"];
+  }
+
+  subgraph cluster_application {
+    label="src/application"; color="#6491ae"; style=rounded;
+    register [label="RegisterRentalService\nusecases/RegisterRentalService.js"];
+    suspend [label="SuspendRentalService\nusecases/SuspendRentalService.js"];
+    rentalUseCase [label="RegisterRentalUseCase\nports/in/RegisterRentalUseCase.js", fillcolor="#ffebce", color="#b46a18"];
+    rentalPort [label="RentalRepositoryPort\nports/out/RentalRepositoryPort.js", fillcolor="#ffebce", color="#b46a18"];
+    vehiclePort [label="VehicleRepositoryPort\nports/out/VehicleRepositoryPort.js", fillcolor="#ffebce", color="#b46a18"];
+  }
+
+  subgraph cluster_domain {
+    label="src/domain"; color="#6491ae"; style=rounded;
+    rental [label="RENTAL_STATUSES\nREQUIRED_DOCUMENTS\neffectiveStatus"];
+    vehicle [label="VEHICLE_STATUSES"];
+  }
+
+  subgraph cluster_persistence {
+    label="src/adapters/out"; color="#6491ae"; style=rounded;
+    postgresRental [label="PostgresRentalRepository\npersistence/PostgresRentalRepository.js"];
+    postgresVehicle [label="PostgresVehicleRepository\npersistence/PostgresVehicleRepository.js"];
+  }
+
+  app -> controller [label="Conecta"];
+  app -> register [label="Inyecta adaptadores"];
+  app -> suspend [label="Inyecta adaptadores"];
+  routes -> controller [label="Llama"];
+  controller -> rentalUseCase [label="Depende del puerto"];
+  register -> rentalUseCase [label="Extiende"];
+  register -> rental [label="Importa reglas"];
+  suspend -> rental [label="Importa estado efectivo"];
+  register -> rentalPort [label="JSDoc"];
+  register -> vehiclePort [label="JSDoc"];
+  postgresRental -> rentalPort [label="Extiende"];
+  postgresVehicle -> vehiclePort [label="Extiende"];
+  register -> postgresVehicle [label="Consultar disponibilidad", style=dashed];
+  register -> postgresRental [label="Crear y reservar", style=dashed];
+  suspend -> postgresRental [label="Suspender y liberar", style=dashed];
+}
