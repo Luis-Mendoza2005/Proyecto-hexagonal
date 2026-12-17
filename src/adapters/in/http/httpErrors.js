@@ -1,8 +1,13 @@
-import { InvalidInputError, ResourceNotFoundError } from '../../../application/errors.js';
+import {
+  ConflictError,
+  InvalidInputError,
+  ResourceNotFoundError,
+} from '../../../application/errors.js';
 
 const STATUS_BY_ERROR = [
   [InvalidInputError, 400],
   [ResourceNotFoundError, 404],
+  [ConflictError, 409],
 ];
 
 /**

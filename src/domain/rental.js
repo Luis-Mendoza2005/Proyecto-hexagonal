@@ -1,6 +1,5 @@
 /**
- * DOMINIO — modelo y reglas puras del negocio. No depende de nada: ni de otras capas,
- * ni de Express, ni de PostgreSQL.
+ * Modelo de datos de un alquiler.
  *
  * Estados: `active` (vigente), `suspended` (CU-03) y `finished` (derivado: un alquiler
  * activo cuya fecha de fin ya pasó; ver `effectiveStatus`). En la base solo se guardan
@@ -27,14 +26,14 @@
  * @property {Date | null} suspendedAt
  * @property {Date} createdAt
  */
+export const RENTAL_STATUSES = ['active', 'suspended', 'finished'];
+
+/** Documentos que exige la regla de negocio R-03 para registrar un alquiler. */
+export const REQUIRED_DOCUMENTS = ['identityDocument', 'driverLicense', 'signedContract'];
 
 /**
  * Regla de negocio: un alquiler activo cuya fecha de fin ya pasó está finalizado.
  * El estado "finished" no se guarda; se calcula con esta función.
- *
- * @param {Rental} rental
- * @param {Date} now
- * @returns {RentalStatus}
  */
 export function effectiveStatus(rental, now) {
   if (rental.status === 'active' && rental.endsAt <= now) {
@@ -43,13 +42,7 @@ export function effectiveStatus(rental, now) {
   return rental.status;
 }
 
-/**
- * Devuelve una copia del alquiler con su estado calculado a la hora indicada.
- *
- * @param {Rental} rental
- * @param {Date} now
- * @returns {Rental}
- */
+/** Devuelve una copia del alquiler con su estado calculado a la hora indicada. */
 export function withEffectiveStatus(rental, now) {
   return { ...rental, status: effectiveStatus(rental, now) };
 }
